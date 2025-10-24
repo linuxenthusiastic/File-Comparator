@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santiago Abuawad</title>
+</head>
+<body>
+    <h1>Comparador de Archivos</h1>
+    <h2>Usando distancia de edicion</h2>
+    
+    <hr>
+    
+    <h3>Archivo 1:</h3>
+    <input type="file" id="archivo1" accept=".txt">
+    <br><br>
+    
+    <h3>Archivo 2:</h3>
+    <input type="file" id="archivo2" accept=".txt">
+    <br><br>
+    
+    <button onclick="compararArchivos()">Comparar Archivos</button>
+    <br><br>
+    
+    <hr>
+    
+    <h3>Resultados:</h3>
+    <p><strong>Distancia de Edicion:</strong> <span id="distancia">-</span></p>
+    
+    <h3>Diferencias encontradas:</h3>
+    <textarea id="diferencias" rows="20" cols="100" readonly></textarea>
+    
+    <script>
+        var contenido1 = '';
+        var contenido2 = '';
+        
+        document.getElementById('archivo1').addEventListener('change', function(e) {
+            var archivo = e.target.files[0];
+            if (archivo) {
+                var lector = new FileReader();
+                lector.onload = function(evento) {
+                    contenido1 = evento.target.result;
+                    alert('Archivo 1 cargado correctamente');
+                };
+                lector.readAsText(archivo);
+            }
+        });
+        
+        document.getElementById('archivo2').addEventListener('change', function(e) {
+            var archivo = e.target.files[0];
+            if (archivo) {
+                var lector = new FileReader();
+                lector.onload = function(evento) {
+                    contenido2 = evento.target.result;
+                    alert('Archivo 2 cargado correctamente');
+                };
+                lector.readAsText(archivo);
+            }
+        });
+        
+        function calcularDistanciaEdicion(texto1, texto2) {
+            var len1 = texto1.length;
+            var len2 = texto2.length;
+            var matriz = [];
+            
+            for (var i = 0; i <= len1; i++) {
+                matriz[i] = [];
+                matriz[i][0] = i;
+            }
+            
+            for (var j = 0; j <= len2; j++) {
+                matriz[0][j] = j;
+            }
+            
+            for (var i = 1; i <= len1; i++) {
+                for (var j = 1; j <= len2; j++) {
+                    if (texto1[i-1] === texto2[j-1]) {
+                        matriz[i][j] = matriz[i-1][j-1];
+                    } else {
+                        matriz[i][j] = Math.min(
+                            matriz[i-1][j] + 1,
+                            matriz[i][j-1] + 1,
+                            matriz[i-1][j-1] + 1 
+                        );
+                    }
+                }
+            }
+            
+            return matriz[len1][len2];
+        }
+        
+        function mostrarDiferencias(texto1, texto2) {
+            var lineas1 = texto1.split('\n');
+            var lineas2 = texto2.split('\n');
+            var resultado = '';
+            var maxLineas = Math.max(lineas1.length, lineas2.length);
+            
+            resultado += '=== COMPARACION LINEA POR LINEA ===\n\n';
+            
+            for (var i = 0; i < maxLineas; i++) {
+                var linea1 = lineas1[i] || '(sin nada)';
+                var linea2 = lineas2[i] || '(sin nada)';
+                
+                if (linea1 !== linea2) {
+                    resultado += 'LINEA ' + (i + 1) + ' - DIFERENTE:\n';
+                    resultado += '  Archivo 1: ' + linea1 + '\n';
+                    resultado += '  Archivo 2: ' + linea2 + '\n\n';
+                } else {
+                    resultado += 'LINEA ' + (i + 1) + ' - IGUAL: ' + linea1 + '\n\n';
+                }
+            }
+            
+            return resultado;
+        }
+        
+        function compararArchivos() {
+            if (contenido1 === '' || contenido2 === '') {
+                alert('Por favor, seleccione ambos archivos primero');
+                return;
+            }
+            
+            var distancia = calcularDistanciaEdicion(contenido1, contenido2);
+            document.getElementById('distancia').textContent = distancia;
+            
+            var diferencias = mostrarDiferencias(contenido1, contenido2);
+            document.getElementById('diferencias').value = diferencias;
+            
+            alert('Comparacion ha sido completada. Distancia de edicion: ' + distancia);
+        }
+    </script>
+</body>
+</html>
